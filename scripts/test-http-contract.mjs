@@ -206,8 +206,14 @@ try {
   check("R05", missingDetailHtml.includes("not-found-search"), "detail 404 carries the search-enabled not-found tree");
   const compareHttp = await (await get(base, "/compare?item=food%7CHTTP-001&item=process%7CHTTP-P1&amount=250ml")).text();
   check("R29", compareHttp.includes('value="250"') && /<option value="ml" selected="">/.test(compareHttp), "legacy amount URL fills number + unit");
+  check("R29", compareHttp.includes("목표 섭취량이 결과에 쓰이지 않습니다"), "a shared amount does not silently look applied in reported mode");
   const compareSplit = await (await get(base, "/compare?item=food%7CHTTP-001&item=process%7CHTTP-P1&basis=perIntake&amountValue=50&amountUnit=g")).text();
   check("R28", compareSplit.includes("50g당"), "no-JS form fields (amountValue/amountUnit) are honoured by the server");
+  const compareSelection = "/compare?item=food%7CHTTP-001&item=process%7CHTTP-P1&basis=perIntake";
+  const duplicatedAmount = await get(base, compareSelection + "&amount=250ml&amount=300g");
+  check("R29", duplicatedAmount.status === 200 && (await duplicatedAmount.text()).includes("섭취량 입력을 인식하지 못했습니다"), "repeated legacy amounts warn without losing the compare page");
+  const rejectedAmount = await (await get(base, compareSelection + "&amount=250ml&amountValue=0&amountUnit=ml")).text();
+  check("R29", rejectedAmount.includes("섭취량 입력을 인식하지 못했습니다") && rejectedAmount.includes("250ml당") && /<input(?=[^>]*\bname="amount")(?=[^>]*\bvalue="250ml")[^>]*>/.test(rejectedAmount), "invalid form edit retains and resubmits the previous valid serving amount");
 
   // Tool page: indexable, in sitemap, calculator present in server HTML.
   const toolHtml = await (await get(base, "/tools/label-converter")).text();

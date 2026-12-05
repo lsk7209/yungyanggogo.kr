@@ -31,9 +31,9 @@ type PageProps = {
   searchParams?: Promise<{
     item?: string | string[];
     basis?: string;
-    amount?: string;
-    amountValue?: string;
-    amountUnit?: string;
+    amount?: string | string[];
+    amountValue?: string | string[];
+    amountUnit?: string | string[];
   }>;
 };
 
@@ -122,7 +122,7 @@ export default async function ComparePage({ searchParams }: PageProps) {
           )}
         </div>
       ))}
-      {invalidAmountInput ? <div className="api-status api-status--warn"><strong>섭취량 입력을 인식하지 못했습니다</strong><p>0보다 큰 숫자와 g 또는 ml 단위를 선택해 주세요. 이전 값 {targetServingUnit}을(를) 유지했습니다.</p></div> : null}
+      {invalidAmountInput ? <div className="api-status api-status--warn"><strong>섭취량 입력을 인식하지 못했습니다</strong><p>0보다 크고 100,000 이하인 숫자와 g 또는 ml 단위를 선택해 주세요. 현재 입력값은 {targetServingUnit}입니다.</p></div> : null}
       {unavailable.length > 0 ? (
         <div className="api-status api-status--warn" role="status">
           <strong>일부 식품을 일시적으로 불러오지 못했습니다</strong>
@@ -160,6 +160,7 @@ export default async function ComparePage({ searchParams }: PageProps) {
           <form className="comparison-basis-form" action="/compare">
             {/* Keep every selection, including temporarily unavailable ones. */}
             {selectedRefs.map((ref) => <input key={ref.value} type="hidden" name="item" value={ref.value} />)}
+            <input type="hidden" name="amount" value={targetServingUnit} />
             <label htmlFor="comparison-basis">비교 기준</label>
             <select id="comparison-basis" name="basis" defaultValue={basis}>
               {comparisonBasis.map((option) => <option key={option} value={option}>{basisLabels[option]}</option>)}
@@ -187,7 +188,7 @@ export default async function ComparePage({ searchParams }: PageProps) {
               <p>원자료 기준량 그대로의 값이므로 같은 기준의 비교가 아닙니다. 100g·100ml·100kcal 기준으로 바꿔 보세요.</p>
             </div>
           ) : null}
-          {basis !== "perIntake" && params?.amountValue ? (
+          {basis !== "perIntake" && (params?.amount !== undefined || params?.amountValue !== undefined) ? (
             <p className="api-status" role="status">현재 기준({basisLabels[basis]})에서는 목표 섭취량이 결과에 쓰이지 않습니다.</p>
           ) : null}
 

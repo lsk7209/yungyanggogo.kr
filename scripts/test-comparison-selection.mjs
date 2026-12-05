@@ -6,6 +6,7 @@ import {
   normalizeComparisonAmount,
   parseComparisonBasis,
   parseComparisonSelection,
+  resolveComparisonAmount,
   withComparisonState,
   toggleComparisonSelection
 } from "../lib/comparison-selection.ts";
@@ -67,4 +68,16 @@ assert.equal(cleared.searchParams.get("page"), "2");
 assert.deepEqual(toggleComparisonSelection(["food|A", "food|B", "food|C", "food|D"], "food|A", false).map((ref) => ref.value), ["food|B", "food|C"], "over-limit hidden values never reappear after removal");
 assert.deepEqual(toggleComparisonSelection(["food|A", "food|B", "food|C"], "food|D", true).map((ref) => ref.value), ["food|A", "food|B", "food|C"], "fourth item is not silently substituted");
 assert.equal(toggleComparisonSelection(["food|A"], "food|A", false).length, 0);
-console.log("comparison selection: 26 assertions passed");
+assert.deepEqual(resolveComparisonAmount({}), { targetServingUnit: "120g", invalidInput: false });
+assert.deepEqual(resolveComparisonAmount({ amount: " 0250.0 ML " }), { targetServingUnit: "250ml", invalidInput: false });
+assert.deepEqual(resolveComparisonAmount({ amount: "250ml", amountValue: "12.500", amountUnit: "g" }), { targetServingUnit: "12.5g", invalidInput: false });
+assert.deepEqual(resolveComparisonAmount({ amount: "250ml", amountValue: "0", amountUnit: "g" }), { targetServingUnit: "250ml", invalidInput: true });
+assert.deepEqual(resolveComparisonAmount({ amount: "250ml", amountValue: ["25", "50"], amountUnit: "g" }), { targetServingUnit: "250ml", invalidInput: true });
+assert.deepEqual(resolveComparisonAmount({ amount: "250ml", amountValue: "25", amountUnit: ["g", "ml"] }), { targetServingUnit: "250ml", invalidInput: true });
+assert.deepEqual(resolveComparisonAmount({ amount: ["250ml", "150g"] }), { targetServingUnit: "120g", invalidInput: true });
+for (const amount of ["0g", "100001g", "100000.0000000000001g", "300abc", ""]) {
+  assert.deepEqual(resolveComparisonAmount({ amount }), { targetServingUnit: "120g", invalidInput: true });
+}
+assert.deepEqual(resolveComparisonAmount({ amount: "100000g" }), { targetServingUnit: "100000g", invalidInput: false });
+
+console.log("comparison selection: assertions passed");

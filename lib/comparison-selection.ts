@@ -58,40 +58,68 @@ export function toggleComparisonSelection(values: string[], value: string, check
   return parseComparisonSelection(current).selectedRefs;
 }
 
-export function normalizeComparisonAmount(value: string | undefined) {
-  return (value || "120g").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 24) || "120g";
-}
+const DEFAULT_COMPARISON_AMOUNT = "120g";
+type AmountParam = string | string[];
 
 export type ComparisonAmountUnit = "g" | "ml";
 
-// Split a legacy "120g" / "300ml" amount into number + unit for the form.
-export function splitComparisonAmount(amount: string): { value: string; unit: ComparisonAmountUnit } {
-  const match = amount.trim().match(/^(\d+(?:\.\d+)?)\s*(g|ml)$/i);
-  if (!match) return { value: "120", unit: "g" };
-  return { value: match[1], unit: match[2].toLowerCase() as ComparisonAmountUnit };
+function parseAmountParts(value: AmountParam | undefined, unit: AmountParam | undefined): string | undefined {
+  if (typeof value !== "string" || typeof unit !== "string") return undefined;
+  const decimal = value.trim();
+  const normalizedUnit = unit.trim().toLowerCase();
+  if (decimal.length > 24 || !/^\d+(?:\.\d+)?$/.test(decimal) || (normalizedUnit !== "g" && normalizedUnit !== "ml")) {
+    return undefined;
+  }
+  const [integer, fraction = ""] = decimal.split(".");
+  const whole = integer.replace(/^0+(?=\d)/, "");
+  const decimals = fraction.replace(/0+$/, "");
+  // The upper bound is inclusive; a fractional amount past it is invalid
+  // even when a floating-point conversion would round it to the limit.
+  const wholeNumber = Number(whole);
+  if (wholeNumber > 100_000 || (wholeNumber === 100_000 && decimals) || (wholeNumber === 0 && !decimals)) return undefined;
+  return whole + (decimals ? "." + decimals : "") + normalizedUnit;
 }
 
-// Accept either the separated form fields (amountValue + amountUnit) or the
-// legacy shared-URL `amount=120g`, always producing the legacy serialization.
+function parseSerializedAmount(amount: AmountParam | undefined): string | undefined {
+  if (typeof amount !== "string") return undefined;
+  const match = amount.trim().match(/^(\d+(?:\.\d+)?)[ \t]*(g|ml)$/i);
+  return match ? parseAmountParts(match[1], match[2]) : undefined;
+}
+
+export function normalizeComparisonAmount(value: AmountParam | undefined) {
+  return parseSerializedAmount(value) ?? DEFAULT_COMPARISON_AMOUNT;
+}
+
+// Split a legacy "120g" / "300ml" amount into number + unit for the form.
+export function splitComparisonAmount(amount: string): { value: string; unit: ComparisonAmountUnit } {
+  const normalized = normalizeComparisonAmount(amount);
+  const unit = normalized.endsWith("ml") ? "ml" : "g";
+  return { value: normalized.slice(0, -unit.length), unit };
+}
+
+// Validate shared URLs and form values through the same parser. A form sends
+// its last valid amount separately so an invalid edit does not reset the comparison.
 export function resolveComparisonAmount({
   amount,
   amountValue,
   amountUnit,
 }: {
-  amount?: string;
-  amountValue?: string;
-  amountUnit?: string;
+  amount?: AmountParam;
+  amountValue?: AmountParam;
+  amountUnit?: AmountParam;
 }): { targetServingUnit: string; invalidInput: boolean } {
+  const previousAmount = parseSerializedAmount(amount);
+  const targetServingUnit = previousAmount ?? DEFAULT_COMPARISON_AMOUNT;
+  if (Array.isArray(amount) || Array.isArray(amountValue) || Array.isArray(amountUnit)) {
+    return { targetServingUnit, invalidInput: true };
+  }
   if (amountValue === undefined && amountUnit === undefined) {
-    return { targetServingUnit: normalizeComparisonAmount(amount), invalidInput: false };
+    return { targetServingUnit, invalidInput: amount !== undefined && !previousAmount };
   }
-  const value = (amountValue || "").trim();
-  const unit = (amountUnit || "").trim().toLowerCase();
-  const numeric = Number(value);
-  if (!/^\d+(?:\.\d+)?$/.test(value) || !Number.isFinite(numeric) || numeric <= 0 || numeric > 100_000 || (unit !== "g" && unit !== "ml")) {
-    return { targetServingUnit: normalizeComparisonAmount(amount), invalidInput: true };
-  }
-  return { targetServingUnit: `${String(numeric)}${unit}`, invalidInput: false };
+  const nextAmount = parseAmountParts(amountValue, amountUnit);
+  return nextAmount
+    ? { targetServingUnit: nextAmount, invalidInput: false }
+    : { targetServingUnit, invalidInput: true };
 }
 
 export function buildComparisonItemValue(
@@ -135,7 +163,7 @@ export function buildComparisonHref({
   targetServingUnit: string;
   removeValue?: string;
 }) {
-  const params = new URLSearchParams({ basis, amount: targetServingUnit });
+  const params = new URLSearchParams({ basis, amount: normalizeComparisonAmount(targetServingUnit) });
   refs
     .filter((ref) => ref.value !== removeValue)
     .forEach((ref) => params.append("item", ref.value));
@@ -149,9 +177,9 @@ export type ComparisonState = { refs: ComparisonItemRef[]; basis: ComparisonBasi
 export function readComparisonState(params: {
   item?: string | string[];
   basis?: string;
-  amount?: string;
-  amountValue?: string;
-  amountUnit?: string;
+  amount?: AmountParam;
+  amountValue?: AmountParam;
+  amountUnit?: AmountParam;
 } | undefined) {
   const requested = Array.isArray(params?.item) ? params.item : params?.item ? [params.item] : [];
   const selection = parseComparisonSelection(requested);
