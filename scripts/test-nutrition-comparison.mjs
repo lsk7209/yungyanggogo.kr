@@ -60,4 +60,10 @@ assert.equal(normalize("20", "g", "80g", "0", "per100kcal").displayValue, null);
 assert.equal(normalize("20", "g", "80g", "", "per100kcal").displayValue, null);
 assert.equal(normalize("미검출", "g", "100g", "200", "per100g").displayValue, null);
 
-console.log("nutrition comparison: 24 assertions passed");
+assert.equal(formatComparisonValue(normalize("0.004", "g", "100g", "100", "reported")), "<0.01 g");
+assert.equal(formatComparisonValue(normalize("0.004", "mg", "200ml", "100", "per100ml")), "<0.01 mg");
+assert.equal(formatComparisonValue(normalize("0", "g", "100g", "100", "reported")), "0 g");
+assert.equal(formatComparisonValue(normalize("0.005", "g", "100g", "100", "reported")), "0.01 g");
+assert.equal(formatComparisonValue(normalize("미검출", "g", "100g", "100", "reported")), "계산 불가");
+
+console.log("nutrition comparison: 29 assertions passed");

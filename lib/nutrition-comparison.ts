@@ -159,6 +159,8 @@ export function comparisonRows(items: NationalNutritionItem[], basis: Comparison
 export function formatComparisonValue(value: NormalizedNutrientValue) {
   if (value.displayValue == null || !Number.isFinite(value.displayValue)) return "계산 불가";
   const rounded = Math.round((value.displayValue + Number.EPSILON) * 100) / 100;
+  // Do not display a positive value as a reported zero at two-decimal precision.
+  if (value.displayValue > 0 && rounded === 0) return `<0.01 ${value.unit}`;
   return `${rounded.toLocaleString("ko-KR", { maximumFractionDigits: 2 })} ${value.unit}`;
 }
 
