@@ -78,7 +78,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ko">
       <body>
-        <Script src="https://multi-dashboard-one.vercel.app/fleet-widget.js" id="affiliate-os-fleet" strategy="afterInteractive" />
+        <Script src="https://dashboard.item79.com/fleet-widget.js" id="affiliate-os-fleet" strategy="afterInteractive" />
         <GAProvider />
         <script
           type="application/ld+json"
