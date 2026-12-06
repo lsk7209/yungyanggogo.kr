@@ -163,7 +163,7 @@ export default async function NutritionDatasetPage({
           <strong>{result.scopeReason === "stored_no_match" ? "영양고고 저장 자료에 일치 항목이 없어 공식 원천 검색 결과를 표시합니다" : source === "upstream" ? "공식 원천 추가 검색 결과" : "공식 원천 응답 표시"}</strong>
           <p>
             영양고고 저장 자료와 별도인 조회 범위입니다. 건수와 페이지는 이 범위 안에서만 이어집니다.{" "}
-            {source === "upstream" && result.scopeReason !== "stored_no_match" ? <Link href={buildDatasetSearchHref(dataset, { query })}>저장 자료 검색으로 돌아가기</Link> : null}
+            {source === "upstream" && result.scopeReason !== "stored_no_match" ? <ComparisonNavigationLink carryKeys={[]} href={buildDatasetSearchHref(dataset, { query })}>저장 자료 검색으로 돌아가기</ComparisonNavigationLink> : null}
           </p>
         </div>
       ) : null}
@@ -195,7 +195,7 @@ export default async function NutritionDatasetPage({
             {query && hasApiKey && result.searchScope === "stored" ? (
               <>
                 {" "}
-                <Link href={buildDatasetSearchHref(dataset, { query, source: "upstream" })}>{result.count > 0 ? "저장 자료 외에 공식 원천에서도 검색" : "공식 원천에서 추가 검색"}</Link>
+                <ComparisonNavigationLink carryKeys={[]} href={buildDatasetSearchHref(dataset, { query, source: "upstream" })}>{result.count > 0 ? "저장 자료 외에 공식 원천에서도 검색" : "공식 원천에서 추가 검색"}</ComparisonNavigationLink>
               </>
             ) : null}
           </p>

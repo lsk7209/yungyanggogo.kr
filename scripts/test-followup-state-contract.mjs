@@ -92,6 +92,7 @@ try {
   const { serializeJsonLd } = await import("../lib/json-ld.ts");
   const { GET: nutritionApi } = await import("../app/api/nutrition-data/route.ts");
   const HubPage = (await import("../app/nutrition-data/page.tsx")).default;
+  const DatasetPage = (await import("../app/nutrition-data/[dataset]/page.tsx")).default;
   const ComparePage = (await import("../app/compare/page.tsx")).default;
   const DetailPage = (await import("../app/nutrition-data/[dataset]/[foodCode]/page.tsx")).default;
 
@@ -175,6 +176,30 @@ try {
   const hubWithState = await render(HubPage({ searchParams: Promise.resolve({ q: "가공", item: "food|S-001", basis: "per100g", amount: "150g" }) }));
   check("R27", hubWithState.includes("item=food%7CS-001") && hubWithState.includes("basis=per100g") && hubWithState.includes("amount=150g"), "hub links preserve item/basis/amount");
   check("R27", hubWithState.includes("item=food%7CS-001&amp;item=process%7CP-1") || hubWithState.includes("item=food%7CS-001&item=process%7CP-1"), "add-to-compare appends to the existing selection");
+
+  // R27: explicit scope changes keep the current comparison, not the old scope.
+  upstream = () => envelope([raw("SOURCE-PICK", "원천 검색 식품")], 1);
+  const scopeSearch = { q: "저장식품", item: ["food|S-001", "process|P-1"], basis: "perIntake", amount: "250g" };
+  async function checkScopeLink(source, label, expectedSource) {
+    // The hook stub reads this URL just like the client component after a selection.
+    const current = new URLSearchParams({ q: scopeSearch.q, source, basis: scopeSearch.basis, amount: scopeSearch.amount });
+    scopeSearch.item.forEach((item) => current.append("item", item));
+    globalThis.__followupSearch = current.toString();
+    const html = await render(DatasetPage({ params: Promise.resolve({ dataset: "food" }), searchParams: Promise.resolve({ ...scopeSearch, source }) }));
+    const anchor = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([^<]*)<\/a>/g)].find((match) => match[2] === label);
+    check("R27", Boolean(anchor), "both scope changes render a navigable link");
+    const { pathname, searchParams } = new URL(anchor[1].replaceAll("&amp;", "&"), "https://example.test");
+    check("R27", pathname === "/nutrition-data/food" && searchParams.get("q") === scopeSearch.q
+      && searchParams.get("source") === expectedSource && !searchParams.has("page"), "target scope and query are right and pagination resets");
+    assert.deepEqual(searchParams.getAll("item"), scopeSearch.item);
+    check("R27", searchParams.get("basis") === "perIntake" && searchParams.get("amount") === "250g", "comparison basis and serving amount survive the scope change");
+  }
+  try {
+    await checkScopeLink("stored", "저장 자료 외에 공식 원천에서도 검색", "upstream");
+    await checkScopeLink("upstream", "저장 자료 검색으로 돌아가기", null);
+  } finally {
+    delete globalThis.__followupSearch;
+  }
 
   // R04/R05 detail states.
   upstream = () => new Response("timeout", { status: 504 });
