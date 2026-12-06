@@ -182,6 +182,13 @@ try {
   const hub = await (await get(base, "/nutrition-data?q=HTTP")).text();
   check("T07", /noindex/.test(robotsMeta(hub)), "search URL is noindex");
   check("R25", hub.includes('href="/nutrition-data/food?q=HTTP"'), "hub more-link keeps q");
+  for (const path of ["/nutrition-data", "/nutrition-data/food"]) {
+    const repeatedQuery = await get(base, `${path}?q=HTTP&q=NO-SUCH-FOOD`);
+    const repeatedHtml = await repeatedQuery.text();
+    const repeatedBody = repeatedHtml.replace(/<script[\s\S]*?<\/script>/g, "");
+    check("R25", repeatedQuery.status === 200 && /noindex/.test(robotsMeta(repeatedHtml))
+      && repeatedBody.includes("HTTP 테스트식품 01"), `${path} handles repeated q using the first value`);
+  }
   check("T07", /noindex/.test(robotsMeta(await (await get(base, "/nutrition-data/food?item=food%7CHTTP-001")).text())), "selection URL is noindex");
   const zero = await (await get(base, "/nutrition-data/food?q=%EC%97%86%EB%8A%94%EC%8B%9D%ED%92%88")).text();
   check("R01", zero.includes("현재 영양고고 저장 자료에서 일치하는 식품을 찾지 못했습니다") && !zero.includes("불러오지 못했습니다"), "HTTP: stored-scope zero is not a failure");

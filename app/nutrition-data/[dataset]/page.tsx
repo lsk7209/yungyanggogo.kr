@@ -30,7 +30,7 @@ type PageProps = {
   }>;
   searchParams?: Promise<{
     page?: string;
-    q?: string;
+    q?: string | string[];
     item?: string | string[];
     source?: string;
   }>;

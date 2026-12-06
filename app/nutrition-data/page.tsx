@@ -28,7 +28,7 @@ const PREVIEW_ROWS = 4;
 
 type PageProps = {
   searchParams?: Promise<{
-    q?: string;
+    q?: string | string[];
     item?: string | string[];
     basis?: string;
     amount?: string;
