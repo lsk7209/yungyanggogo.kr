@@ -223,6 +223,15 @@ try {
   check("R29", rejectedAmount.includes("섭취량 입력을 인식하지 못했습니다") && rejectedAmount.includes("250ml당") && /<input(?=[^>]*\bname="amount")(?=[^>]*\bvalue="250ml")[^>]*>/.test(rejectedAmount), "invalid form edit retains and resubmits the previous valid serving amount");
 
   // Tool page: indexable, in sitemap, calculator present in server HTML.
+  const criteriaResponse = await get(base, "/rankings");
+  const criteriaHtml = await criteriaResponse.text();
+  const criteriaBody = criteriaHtml.replace(/<script[\s\S]*?<\/script>/g, "");
+  const workedExample = criteriaBody.match(/<section[^>]*aria-labelledby="same-basis-example"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
+  check("CRITERIA", criteriaResponse.status === 200 && canonical(criteriaHtml) === `${siteUrl}/rankings`
+    && !/noindex/.test(robotsMeta(criteriaHtml)) && locs.includes(`${siteUrl}/rankings`), "existing comparison guide remains indexable and canonical");
+  check("CRITERIA", ["실제 상품이나 순위가 아닌 계산 예시", "100g당 400mg", "100g당 350mg", "ND(미검출)", "빈칸(자료 없음)"].every((text) => workedExample.includes(text)), "worked same-basis example is visible and distinguishes unknown from zero");
+  check("CRITERIA", ['href="/tools/label-converter"', 'href="/nutrition-data"'].every((href) => workedExample.includes(href)), "the example includes working calculator and evidence paths");
+
   const toolHtml = await (await get(base, "/tools/label-converter")).text();
   check("TOOL", locs.includes(`${siteUrl}/tools/label-converter`) && toolHtml.includes("basis-calculator") && !/noindex/.test(robotsMeta(toolHtml)), "label converter is indexable and in the sitemap");
   check("TOOL", detail.includes("먹는 양에 맞춰 계산하기"), "detail page includes the intake calculator");

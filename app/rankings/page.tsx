@@ -13,7 +13,7 @@ export const revalidate = 86400;
 export const metadata: Metadata = {
   title: "식품영양성분 목적별 비교 기준",
   description:
-    "단백질 밀도, 저칼로리, 저당, 저나트륨 비교 기준 안내입니다. 특정 상업적 제품 순위가 아닙니다.",
+    "1회 제공량과 100g당 값이 어떻게 다른지 나트륨 계산 예시로 확인하고, 열량·당류·단백질을 비교할 기준을 고릅니다. 제품 순위가 아닙니다.",
   alternates: {
     canonical: absoluteUrl("/rankings"),
   },
@@ -43,6 +43,17 @@ export default async function RankingsPage() {
         <strong>공식 데이터 출처</strong>
         <p>비교 자료의 원천은 식품의약품안전처 식품영양성분DB입니다. 개별 수치의 기준량과 갱신일은 데이터 상세에서 확인하세요.</p>
       </div>
+      <section className="nutrition-detail-section" aria-labelledby="same-basis-example">
+        <h2 id="same-basis-example">1회 제공량과 100g당 나트륨은 어떻게 다를까요?</h2>
+        <p>다음은 실제 상품이나 순위가 아닌 계산 예시입니다. 두 제품의 1회 제공량이 다르면, 표시된 나트륨만 보고 100g당 어느 쪽이 더 높은지 알 수 없습니다.</p>
+        <ul>
+          <li>예시 A: 1회 80g에 나트륨 320mg → 320 × 100 ÷ 80 = <strong>100g당 400mg</strong></li>
+          <li>예시 B: 1회 120g에 나트륨 420mg → 420 × 100 ÷ 120 = <strong>100g당 350mg</strong></li>
+        </ul>
+        <p>각각 한 번씩 먹으면 나트륨 섭취량은 B가 더 많습니다(420mg 대 320mg). 같은 100g을 비교하면 A가 더 많습니다(400mg 대 350mg). 실제 먹을 양을 비교할지, 같은 양을 놓고 비교할지 먼저 정하세요.</p>
+        <p>표에 적힌 0은 기록된 값입니다. ND(미검출)와 빈칸(자료 없음)은 0으로 바꾸지 않습니다. g과 mL는 같은 단위로 취급하지 않으며, 밀도 정보 없이 서로 환산하지 않습니다.</p>
+        <p><Link href="/tools/label-converter">내 제품의 영양성분표 환산하기</Link> · <Link href="/nutrition-data">공공데이터에서 식품과 기준량 확인하기</Link></p>
+      </section>
       {apiSample?.ok && apiSample.foods.length > 0 ? (
         <div className="api-sample" aria-label="공공데이터 API 샘플">
           <div className="api-sample__head">
