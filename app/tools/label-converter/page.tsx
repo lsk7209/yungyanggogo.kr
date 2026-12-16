@@ -30,7 +30,7 @@ export default function LabelConverterPage() {
   };
 
   return (
-    <section className="section blog-index">
+    <article className="section blog-index" data-category="계량 도구" itemProp="articleBody">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} />
       <nav className="breadcrumb" aria-label="Breadcrumb">
         <Link href="/">홈</Link><span>/</span><span>도구</span><span>/</span><span>100g 환산 계산기</span>
@@ -73,6 +73,6 @@ export default function LabelConverterPage() {
           <li><Link href="/rankings">비교 기준 안내</Link><span>100g·100kcal·1회 제공량 중 어떤 기준이 목적에 맞는지 확인합니다.</span></li>
         </ul>
       </section>
-    </section>
+    </article>
   );
 }
