@@ -14,12 +14,54 @@ jobs:
     # 빌드에는 DB·provider 자격증명을 넘기지 않는다(Dockerfile과 동일 원칙).
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: docker/setup-buildx-action@v3
       - name: Build image
         run: |
-          short="${GITHUB_SHA::7}"
-          tag="ovh-yungyanggogo-production:${short}-$(date -u +%Y%m%d)"
-          docker buildx build --load --build-arg REVISION="$GITHUB_SHA" -t "$tag" .
+          export REVISION=f0481d030290bbba2188fb2726de7035679a9ff2
+          git archive --format=tar "$REVISION" > "$RUNNER_TEMP/source.tar"
+          mkdir "$RUNNER_TEMP/context"
+          cd "$RUNNER_TEMP/context"
+          python - "$RUNNER_TEMP/source.tar" <<'PY'
+          import sys, tarfile
+          from pathlib import Path, PurePosixPath
+          excluded = {'node_modules', '.next', '.goal-harness', '.omx', '.codex', '.tmp',
+                      '__pycache__', 'production-evidence', 'release-artifacts'}
+          extensions = {'.pem', '.key', '.p12', '.pfx', '.log', '.pyc', '.sqlite', '.db'}
+          with tarfile.open(sys.argv[1]) as archive:
+              for member in archive:
+                  path = PurePosixPath(member.name)
+                  if not member.isfile() or path.is_absolute() or '..' in path.parts:
+                      continue
+                  if any(part.startswith('.env') or part in excluded for part in path.parts):
+                      continue
+                  if path.suffix in extensions or member.name.endswith('.tsbuildinfo'):
+                      continue
+                  dest = Path(member.name)
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  dest.write_bytes(archive.extractfile(member).read())
+                  dest.chmod(0o644)
+          Path('.dockerignore').write_bytes(b'.git\nnode_modules\n.next\n.env*\n.goal-harness\n.omx\n.tmp\n**/*.pem\n**/*.key\n')
+          PY
+          printf '%s  %s\n' 54ad49654595029610e83d84ecd8debb8e1f57ab29b5eb38488eca890e2745ff Dockerfile 0a9e5d800290e4696bd5f569e7fc64541700f0b2fab134b4bbc8191a63f189eb next.config.ts | sha256sum --check
+          sed -i 's/experimental: { cpus: 2 }/experimental: { cpus: 1 }/' next.config.ts
+          printf '%s  %s\n' e98ab43e456f3021d9bbffdaae31fc9e2bd91261aa15069f7672107cb56f13c4 next.config.ts | sha256sum --check
+          python - "$RUNNER_TEMP/source.tar" > "$GITHUB_WORKSPACE/build-inputs.json" <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          def digest(path):
+              with open(path, 'rb') as stream:
+                  return hashlib.file_digest(stream, 'sha256').hexdigest()
+          files = [{"path": p.as_posix(), "sha256": digest(p)} for p in sorted(
+              (p for p in Path('.').rglob('*') if p.is_file()), key=lambda p: p.as_posix())]
+          print(json.dumps({"sourceFilesSha256": hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest(),
+                            "gitArchiveSha256": digest(sys.argv[1]), "dockerfileSha256": digest('Dockerfile')}))
+          PY
+          short="${REVISION::12}"
+          tag="ovh-yungyanggogo-production:external-${short}"
+          docker buildx build --platform linux/amd64 --load --label "org.opencontainers.image.revision=$REVISION" --build-arg REVISION="$REVISION" -t "$tag" .
+          cd "$GITHUB_WORKSPACE"
           docker image inspect "$tag" --format '{{.Id}}' > image-id.txt
           echo "$tag" > image-tag.txt
           docker save "$tag" | gzip -1 > image.tar.gz
@@ -33,4 +75,5 @@ jobs:
             image.tar.gz.sha256
             image-tag.txt
             image-id.txt
+            build-inputs.json
           retention-days: 3
