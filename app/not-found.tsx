@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 // Real absence keeps HTTP 404; nothing here redirects to the home page.
 export default function NotFound() {
   return (
-    <section className="section blog-index">
+    <section className="section blog-index" data-not-found-page>
       <div className="section__head">
         <p className="eyebrow">404</p>
         <h1>요청한 페이지를 찾을 수 없습니다</h1>
