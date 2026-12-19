@@ -3,6 +3,7 @@ import Link from "next/link";
 import Script from "next/script";
 import type { ReactNode } from "react";
 import { GAProvider } from "../components/GAProvider";
+import { KitchenScaleAffiliate } from "../components/KitchenScaleAffiliate";
 import { absoluteUrl, siteConfig } from "../lib/site";
 import { staticInfoPages } from "../lib/static-pages";
 import "./globals.css";
@@ -104,6 +105,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </nav>
         </header>
         <main>{children}</main>
+        <KitchenScaleAffiliate />
         <footer className="site-footer">
           <div>
             <p>출처, 기준량, 검토일을 함께 표시하는 식품영양 데이터 사이트입니다.</p>
