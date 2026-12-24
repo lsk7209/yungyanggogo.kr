@@ -23,7 +23,6 @@ export function PostCard({ post }: PostCardProps) {
           sizes="(max-width: 860px) 100vw, 50vw"
           unoptimized
         />
-        <span>{post.category}</span>
       </Link>
       <div className="post-card__body">
         <p className="eyebrow">{post.category}</p>
