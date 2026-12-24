@@ -162,6 +162,41 @@ input:focus-visible {
   color: var(--ink);
 }
 
+.section.kitchen-scale-affiliate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-block: 8px 32px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.kitchen-scale-affiliate p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.kitchen-scale-affiliate a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--r-md);
+  background: var(--accent);
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.kitchen-scale-affiliate a:hover {
+  background: var(--accent-ink);
+}
+
 .hero {
   background: linear-gradient(180deg, #ffffff 0%, var(--bg-section) 100%);
   border-bottom: 1px solid var(--border);
