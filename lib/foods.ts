@@ -98,8 +98,8 @@ export const rankingGroups: RankingGroup[] = [
     description: "용량 차이를 줄이기 위해 100ml 기준 당류를 확인합니다.",
     formula: "당류(g) ÷ 총용량(ml) × 100",
     keyInsight: "음료는 캔·페트병 용량이 제각각이어서 한 캔 기준 당류가 작아 보여도 대용량 제품일수록 과다 섭취 위험이 있습니다. 100ml당 2.5g 미만(법적 저당 기준) 충족 여부를 확인하세요.",
-    guideLink: "/blog/snack-nutrition-100g-compare",
-    guideLabel: "과자·스낵 당류 100g 비교 가이드"
+    guideLink: "/blog/fruit-vegetable-juice-sugar-100ml",
+    guideLabel: "과·채주스 100ml당 당류 비교 가이드"
   },
   {
     slug: "low-sodium",
