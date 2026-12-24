@@ -197,13 +197,16 @@ export default async function NationalNutritionDetailPage({
       { "@type": "ListItem", position: 4, name: item.name, item: pageUrl },
     ],
   };
-  const schema = [datasetSchema, breadcrumbSchema];
 
   return (
     <article className="section nutrition-detail-page">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(datasetSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
 
       <nav className="breadcrumb" aria-label="현재 위치">
