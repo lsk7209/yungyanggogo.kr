@@ -231,7 +231,7 @@ export default async function HealthFunctionalFoodsPage({ searchParams }: PagePr
         <h2>함께 확인하면 좋은 영양고고 자료</h2>
         <ul>
           <li>
-            <Link href="/rankings">식품영양성분 랭킹 보기</Link>
+            <Link href="/rankings">식품영양성분 비교 기준 보기</Link>
             <span>일반 식품의 열량, 단백질, 당류, 나트륨 기준을 비교할 수 있습니다.</span>
           </li>
           <li>
