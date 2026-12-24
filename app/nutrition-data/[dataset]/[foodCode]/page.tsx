@@ -169,7 +169,7 @@ export default async function NationalNutritionDetailPage({
     ["트랜스지방산", formatNutrientForDisplay(item.transFat, "g")],
   ];
 
-  const schema = {
+  const datasetSchema = {
     "@context": "https://schema.org",
     "@type": "Dataset",
     name: `${item.name} 영양성분 상세 정보`,
@@ -187,6 +187,17 @@ export default async function NationalNutritionDetailPage({
       value,
     })),
   };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "홈", item: absoluteUrl("/") },
+      { "@type": "ListItem", position: 2, name: "식품 검색", item: absoluteUrl("/nutrition-data") },
+      { "@type": "ListItem", position: 3, name: datasetInfo.shortName, item: absoluteUrl(`/nutrition-data/${dataset}`) },
+      { "@type": "ListItem", position: 4, name: item.name, item: pageUrl },
+    ],
+  };
+  const schema = [datasetSchema, breadcrumbSchema];
 
   return (
     <article className="section nutrition-detail-page">
@@ -200,7 +211,9 @@ export default async function NationalNutritionDetailPage({
         <span>/</span>
         <Link href="/nutrition-data">식품 검색</Link>
         <span>/</span>
-        <span>{datasetInfo.shortName}</span>
+        <Link href={`/nutrition-data/${dataset}`}>{datasetInfo.shortName}</Link>
+        <span>/</span>
+        <span aria-current="page">{item.name}</span>
       </nav>
 
       <header className="nutrition-detail-header">
