@@ -85,25 +85,27 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd([organizationSchema, websiteSchema]) }}
         />
-        <header className="site-header">
-          <Link className="brand" href="/">
-            <span className="brand__mark">영</span>
-            <span>
-              <strong>{siteConfig.name}</strong>
-              <small>{siteConfig.tagline}</small>
-            </span>
-          </Link>
-          <nav className="site-nav" aria-label="주요 메뉴">
-            <Link href="/nutrition-data">식품 검색</Link>
-            <Link href="/compare">선택한 식품 비교</Link>
-            <Link href="/rankings">비교 기준</Link>
-            <Link href="/tools/label-converter">100g 환산</Link>
-            <Link href="/health-functional-foods">건기식 제품정보</Link>
-            <Link href="/health-functional-food-nutrition">건기식 영양정보</Link>
-            <Link href="/blog">성분표 읽는 법</Link>
-            <Link href="/about">소개</Link>
-          </nav>
-        </header>
+        <div className="site-header-bar">
+          <header className="site-header">
+            <Link className="brand" href="/">
+              <span className="brand__mark">영</span>
+              <span>
+                <strong>{siteConfig.name}</strong>
+                <small>{siteConfig.tagline}</small>
+              </span>
+            </Link>
+            <nav className="site-nav" aria-label="주요 메뉴">
+              <Link href="/nutrition-data">식품 검색</Link>
+              <Link href="/compare">선택한 식품 비교</Link>
+              <Link href="/rankings">비교 기준</Link>
+              <Link href="/tools/label-converter">100g 환산</Link>
+              <Link href="/health-functional-foods">건기식 제품정보</Link>
+              <Link href="/health-functional-food-nutrition">건기식 영양정보</Link>
+              <Link href="/blog">성분표 읽는 법</Link>
+              <Link href="/about">소개</Link>
+            </nav>
+          </header>
+        </div>
         <main>{children}</main>
         <KitchenScaleAffiliate />
         <footer className="site-footer">
