@@ -12,6 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const REGRESSION_TESTS = [
   "test-ad-policy.mjs",
   "test-indexable-record.mjs",
+  "test-korean-particle.mjs",
   "test-dataset-guide.mjs",
   "test-food-group-enhancements.mjs",
   "test-food-group-deep-dive.mjs",

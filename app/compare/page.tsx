@@ -80,7 +80,7 @@ export default async function ComparePage({ searchParams }: PageProps) {
 
   return (
     <section className="section comparison-page">
-      <nav className="breadcrumb" aria-label="Breadcrumb">
+      <nav className="breadcrumb" aria-label="현재 위치">
         <Link href="/">홈</Link><span>/</span><Link href="/nutrition-data">식품 검색</Link><span>/</span><span>선택한 식품 비교</span>
       </nav>
       <div className="section__head">

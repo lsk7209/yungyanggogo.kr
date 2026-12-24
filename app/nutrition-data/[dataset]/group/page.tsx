@@ -39,7 +39,7 @@ export default async function NutritionGroupIndexPage({ params }: PageProps) {
 
   return (
     <section className="section blog-index">
-      <nav className="breadcrumb" aria-label="Breadcrumb">
+      <nav className="breadcrumb" aria-label="현재 위치">
         <Link href="/">홈</Link><span>/</span>
         <ComparisonNavigationLink carryKeys={[]} href={`/nutrition-data/${dataset}`}>{info.shortName}</ComparisonNavigationLink><span>/</span>
         <span>식품군별 비교</span>

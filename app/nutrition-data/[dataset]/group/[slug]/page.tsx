@@ -15,6 +15,7 @@ import { buildComparisonItemValue } from "../../../../../lib/comparison-selectio
 import { ComparisonNavigationLink } from "../../../../../components/ComparisonNavigationLink";
 import { serializeJsonLd } from "../../../../../lib/json-ld";
 import { absoluteUrl, siteConfig } from "../../../../../lib/site";
+import { particle } from "../../../../../lib/korean-particle";
 
 export const revalidate = 86400;
 
@@ -95,7 +96,7 @@ export default async function NutritionGroupPage({ params }: PageProps) {
   return (
     <article className="section nutrition-detail-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} />
-      <nav className="breadcrumb" aria-label="Breadcrumb">
+      <nav className="breadcrumb" aria-label="현재 위치">
         <Link href="/">홈</Link><span>/</span>
         <ComparisonNavigationLink carryKeys={[]} href={`/nutrition-data/${dataset}`}>{datasetInfo.shortName}</ComparisonNavigationLink><span>/</span>
         <ComparisonNavigationLink carryKeys={[]} href={`/nutrition-data/${dataset}/group`}>식품군별 비교</ComparisonNavigationLink><span>/</span>
@@ -106,7 +107,7 @@ export default async function NutritionGroupPage({ params }: PageProps) {
         <p className="eyebrow">{datasetInfo.shortName} 식품군 비교</p>
         <h1>{group.name} 영양성분 비교 ({group.count}종)</h1>
         <p>
-          공공데이터에서 대표식품이 &lsquo;{group.name}&rsquo;로 분류된 {group.count}개 자료를 {analysis.basisLabel} 같은 기준으로 맞춰 봤습니다.
+          공공데이터에서 대표식품이 &lsquo;{group.name}&rsquo;{particle(group.name, "으로/로")} 분류된 {group.count}개 자료를 {analysis.basisLabel} 같은 기준으로 맞춰 봤습니다.
           {energy?.median != null ? ` ${analysis.basisLabel} 열량은 중앙값 ${formatGroupNumber(energy.median, "kcal")}, 범위 ${formatGroupNumber(energy.min, "kcal")}~${formatGroupNumber(energy.max, "kcal")}(${energy.n}개 기준)입니다.` : ""}
           {sodium?.median != null ? ` 나트륨은 중앙값 ${formatGroupNumber(sodium.median, "mg")}, 범위 ${formatGroupNumber(sodium.min, "mg")}~${formatGroupNumber(sodium.max, "mg")}(${sodium.n}개 기준)입니다.` : ""}
         </p>
@@ -225,7 +226,7 @@ export default async function NutritionGroupPage({ params }: PageProps) {
         <h2>자료 범위와 한계</h2>
         <p>
           이 비교는 영양고고에 저장된 {datasetInfo.name} 자료 중 대표식품이 &lsquo;{group.name}&rsquo;인 항목만 포함하며, 시판 제품 전체를 뜻하지 않습니다.
-          {updatedDates.length ? ` 포함된 자료의 원자료 기준일은 ${updatedDates[0]}~${updatedDates[updatedDates.length - 1]}입니다.` : ""}
+          {updatedDates.length ? ` 포함된 자료의 원자료 기준일은 ${formatDateSpan(updatedDates[0], updatedDates[updatedDates.length - 1])}입니다.` : ""}
           {" "}의학적·영양학적 권고가 아니며, 실제 섭취 전에는 제품 라벨을 확인하세요.
         </p>
       </section>
@@ -234,10 +235,14 @@ export default async function NutritionGroupPage({ params }: PageProps) {
         <h2>함께 쓰는 기능</h2>
         <ul>
           <li><ComparisonNavigationLink carryKeys={[]} href={`/nutrition-data/${dataset}/group`}>{datasetInfo.shortName} 식품군 목록</ComparisonNavigationLink><span>다른 식품군의 비교표를 봅니다.</span></li>
-          <li><Link href={`/nutrition-data/${dataset}?q=${encodeURIComponent(group.name)}`}>&lsquo;{group.name}&rsquo; 이름으로 검색</Link><span>이름에 &lsquo;{group.name}&rsquo;이 들어간 다른 자료까지 찾습니다.</span></li>
+          <li><Link href={`/nutrition-data/${dataset}?q=${encodeURIComponent(group.name)}`}>&lsquo;{group.name}&rsquo; 이름으로 검색</Link><span>이름에 &lsquo;{group.name}&rsquo;{particle(group.name, "이/가")} 들어간 다른 자료까지 찾습니다.</span></li>
           <li><Link href="/tools/label-converter">영양성분표 100g 환산 계산기</Link><span>가지고 있는 제품 라벨을 같은 기준으로 바꿔 비교합니다.</span></li>
         </ul>
       </section>
     </article>
   );
+}
+
+function formatDateSpan(first: string, last: string) {
+  return first === last ? first : `${first}~${last}`;
 }

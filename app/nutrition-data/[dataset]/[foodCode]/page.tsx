@@ -27,6 +27,7 @@ import { isGroupDataset } from "../../../../lib/nutrition-group";
 import { hasEnoughCoreNutrients } from "../../../../lib/indexable-record";
 import { INDEX_NUTRITION_DETAILS } from "../../../../lib/sitemap-config";
 import { buildComparisonHref, buildComparisonItemValue } from "../../../../lib/comparison-selection";
+import { withParticle } from "../../../../lib/korean-particle";
 
 // searchParams 없음 — params(dataset, foodCode)만 사용하므로 ISR 가능
 // 식품 영양성분 데이터는 거의 변하지 않으므로 1일 캐싱으로 DB reads 대폭 절감
@@ -194,7 +195,7 @@ export default async function NationalNutritionDetailPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
 
-      <nav className="breadcrumb" aria-label="Breadcrumb">
+      <nav className="breadcrumb" aria-label="현재 위치">
         <Link href="/">홈</Link>
         <span>/</span>
         <Link href="/nutrition-data">식품 검색</Link>
@@ -254,7 +255,7 @@ export default async function NationalNutritionDetailPage({
           <p>
             대표식품이 같은 공공데이터 자료의 {groupContext.basisLabel} 중앙값·범위와 이 식품의 값을 나란히 봅니다. 순위나 좋고 나쁨의 판정이 아닙니다.
           </p>
-          <div className="comparison-table-scroll" role="region" aria-label={`${item.name}과 ${groupContext.name} 식품군 비교`} tabIndex={0}>
+          <div className="comparison-table-scroll" role="region" aria-label={`${withParticle(item.name, "과/와")} ${groupContext.name} 식품군 비교`} tabIndex={0}>
             <table className="basis-calculator__table">
               <thead>
                 <tr>

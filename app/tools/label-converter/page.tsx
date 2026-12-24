@@ -32,7 +32,7 @@ export default function LabelConverterPage() {
   return (
     <article className="section blog-index" data-category="계량 도구" itemProp="articleBody">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} />
-      <nav className="breadcrumb" aria-label="Breadcrumb">
+      <nav className="breadcrumb" aria-label="현재 위치">
         <Link href="/">홈</Link><span>/</span><span>도구</span><span>/</span><span>100g 환산 계산기</span>
       </nav>
       <div className="section__head">
