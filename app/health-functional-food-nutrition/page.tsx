@@ -306,7 +306,7 @@ export default async function HealthFunctionalFoodNutritionPage({ searchParams }
             <span>같은 신고번호로 기능성 내용과 섭취 시 주의사항을 대조합니다.</span>
           </li>
           <li>
-            <Link href="/rankings">일반 식품영양성분 랭킹</Link>
+            <Link href="/rankings">일반 식품 비교 기준</Link>
             <span>건기식이 아닌 일반 식품의 열량, 단백질, 나트륨 기준을 비교합니다.</span>
           </li>
         </ul>

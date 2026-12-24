@@ -115,7 +115,7 @@ export default async function FoodPage({ params }: FoodPageProps) {
           이 페이지는 데이터 화면 구현을 위한 예시입니다. 실제 구매나 식단 판단 전에는 제품 포장지의 최신
           영양성분표와 공식 출처를 함께 확인해야 합니다.
         </p>
-        <a href={absoluteUrl("/rankings")}>목적별 랭킹으로 돌아가기</a>
+        <a href={absoluteUrl("/rankings")}>목적별 비교 기준으로 돌아가기</a>
       </section>
     </article>
   );
