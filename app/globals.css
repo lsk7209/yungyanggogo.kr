@@ -91,29 +91,26 @@ input:focus-visible {
   margin-inline: auto;
 }
 
+.site-header-bar {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
 .site-header {
   min-height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  padding-block: 6px;
   background: var(--bg);
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto;
-  height: 60px;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
-  z-index: -1;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 9px;
+  min-width: 0;
 }
 
 .brand__mark {
@@ -145,16 +142,19 @@ body::before {
 
 .site-nav {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .site-nav a {
-  padding: 8px 12px;
+  padding: 8px 9px;
   border-radius: var(--r-sm);
+  white-space: nowrap;
 }
 
 .site-nav a:hover {
@@ -2069,12 +2069,8 @@ h3 {
     padding: 16px 0;
   }
 
-  body::before {
-    height: 112px;
-  }
-
   .site-nav {
-    flex-wrap: wrap;
+    justify-content: flex-start;
   }
 
   .hero__content {
